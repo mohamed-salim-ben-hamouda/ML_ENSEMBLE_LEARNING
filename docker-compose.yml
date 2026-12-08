@@ -1,0 +1,42 @@
+# TDSP pipeline: n8n (orchestration) + ml-api (Python pipeline as a REST API)
+#   docker compose up -d --build
+#   n8n:      http://localhost:5678     (workflows in ./n8n/workflows, see README)
+#   ML API:   http://localhost:8000/docs
+# Inside the Docker network, n8n reaches the API at http://ml-api:8000
+services:
+  ml-api:
+    build: .
+    container_name: tdsp-ml-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./DATA:/app/DATA:ro          # raw datasets (read only)
+      - ./outputs:/app/outputs       # runs, figures, HTML report
+      - ./results:/app/results       # merged results + summary (committed)
+      - ./docs:/app/docs             # generated data / model reports
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: tdsp-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_SECURE_COOKIE=false      # local use over http
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+    volumes:
+      - tdsp_n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    depends_on:
+      - ml-api
+    restart: unless-stopped
+
+volumes:
+  # A dedicated volume, so an existing n8n instance is never touched.
+  # To use your existing n8n data instead, replace the two lines below by:
+  #   tdsp_n8n_data:
+  #     name: n8n_data
+  #     external: true
+  tdsp_n8n_data:
+    name: tdsp_n8n_data

@@ -1,0 +1,305 @@
+{
+  "name": "01 - Data validation (TDSP)",
+  "id": "TdspValidate0001",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1 - Data validation (TDSP: Data Acquisition & Understanding)\nChecks the 16 datasets: file present, rows and class counts vs the article's Table 2, preparation (numeric X, 0/1 target), quality profile and **leakage audit** (a feature or its missingness that predicts the target almost perfectly).\n\nOutput: one item per dataset, split into *Valid* / *Needs attention*. Report: `docs/data_report/data_summary.md`.",
+        "height": 260,
+        "width": 560,
+        "color": 7
+      },
+      "id": "9fb7cdd5-d41a-5b1c-b073-a0cce73b2db1",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6f45d4f0-4ca9-5595-9a22-b2ee3d373701",
+      "name": "Start validation",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ml-api:8000/validate",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "fac84237-5f3f-5428-9295-9b3de54098d6",
+      "name": "Validate datasets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb71dcb8-c15a-51f1-b3b0-dae77541dd32",
+              "name": "datasets",
+              "value": "={{ $json.summary.n_datasets }}",
+              "type": "number"
+            },
+            {
+              "id": "bb6aeb3d-a411-5475-981c-02ef28003f81",
+              "name": "ok",
+              "value": "={{ $json.summary.ok }}",
+              "type": "number"
+            },
+            {
+              "id": "086d91b7-4e3b-55a4-ac57-d010a019f582",
+              "name": "warn",
+              "value": "={{ $json.summary.warn }}",
+              "type": "number"
+            },
+            {
+              "id": "752b3aca-ce86-5cb9-9112-c08ee49caf6b",
+              "name": "fail",
+              "value": "={{ $json.summary.fail }}",
+              "type": "number"
+            },
+            {
+              "id": "e2d18abc-9f3c-5f9b-ad99-e248864a1bf7",
+              "name": "with_missing_values",
+              "value": "={{ $json.summary.with_missing_values }}",
+              "type": "number"
+            },
+            {
+              "id": "375dd0fd-574a-54f1-9fb4-cf85451d5b2d",
+              "name": "all_usable",
+              "value": "={{ $json.summary.all_usable }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d55334e-4e79-562e-884e-47e60cd4546b",
+      "name": "Validation summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "datasets",
+        "options": {}
+      },
+      "id": "f9da39c1-c217-5f6c-942f-f150729b5a6f",
+      "name": "One item per dataset",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        460,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9e9088f8-5835-5868-99c7-b05219f4e65a",
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "ok"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5bb557df-6437-59a3-aac4-533c8f480bc8",
+      "name": "Status ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "307b2479-b1eb-561e-88da-e80d39778d87",
+              "name": "dataset_id",
+              "value": "={{ $json.dataset_id }}",
+              "type": "string"
+            },
+            {
+              "id": "2ead7805-8bf9-5042-a174-3c532984c0f8",
+              "name": "rows",
+              "value": "={{ $json.profile.rows }}",
+              "type": "number"
+            },
+            {
+              "id": "c0312e6d-5a51-5d39-bd0a-0a8fe4d011a0",
+              "name": "features",
+              "value": "={{ $json.profile.features }}",
+              "type": "number"
+            },
+            {
+              "id": "4a148720-8264-589c-905a-d56423c1a321",
+              "name": "missing_pct",
+              "value": "={{ $json.profile.missing_pct }}",
+              "type": "number"
+            },
+            {
+              "id": "fc013bef-8ba3-5b34-97c5-14b14496e98a",
+              "name": "positive_pct",
+              "value": "={{ $json.profile.positive_pct }}",
+              "type": "number"
+            },
+            {
+              "id": "79875e6f-a4f2-53d7-b098-0a86ae517b6f",
+              "name": "target_rule",
+              "value": "={{ $json.target_rule }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bee5aa02-aab8-5cdf-b48c-68a0bc9d814a",
+      "name": "Valid dataset",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "584820a9-1685-5ee8-a66a-98d68b77de29",
+              "name": "dataset_id",
+              "value": "={{ $json.dataset_id }}",
+              "type": "string"
+            },
+            {
+              "id": "56a653d0-64ca-5900-869b-932ddfe64d62",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "868f53b6-7826-5d54-bc93-de4f570f9a14",
+              "name": "issues",
+              "value": "={{ $json.issues.join(' | ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7fe9c19e-eaea-5b07-beac-37ff2833d377",
+      "name": "Needs attention",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Start validation": {
+      "main": [
+        [
+          {
+            "node": "Validate datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate datasets": {
+      "main": [
+        [
+          {
+            "node": "Validation summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "One item per dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per dataset": {
+      "main": [
+        [
+          {
+            "node": "Status ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status ok?": {
+      "main": [
+        [
+          {
+            "node": "Valid dataset",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs attention",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "meta": {},
+  "tags": []
+}

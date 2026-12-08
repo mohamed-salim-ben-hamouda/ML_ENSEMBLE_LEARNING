@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# generated (re-created by the pipeline); results/ and docs/ are committed
+outputs/
+# notebook by-products of other branches
+figures/
+processed/
+# duplicates of DATA/raw/* at the repository root
+/kidney2.csv
+/skin1.csv
+/skin2.csv

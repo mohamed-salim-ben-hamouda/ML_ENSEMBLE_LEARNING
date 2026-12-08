@@ -1,0 +1,9 @@
+model,delta_cv_f1_mean,delta_cv_roc_auc_mean,delta_test_f1
+DecisionTree (ref),-0.0038,-0.0107,-0.0176
+LogisticRegression (ref),-0.0002,-0.0024,-0.0046
+Bagging,-0.0016,-0.0008,-0.0072
+RandomForest,0.0006,-0.0036,0.0034
+GradientBoosting,-0.0023,-0.0038,0.0014
+AdaBoost,-0.0032,-0.003,-0.0081
+XGBoost,-0.0013,-0.0028,-0.001
+Stacking,0.0029,-0.001,-0.0049

@@ -1,0 +1,17 @@
+dataset_id,best ensemble - best reference (CV F1)
+heart_D2,-0.0196
+heart_D3,-0.0114
+skin_D15,-0.011
+diabetes_D11,-0.0079
+diabetes_D9,-0.0037
+heart_D4,-0.0032
+skin_D16,0.0
+kidney_D12,0.0024
+kidney_D13,0.0054
+liver_D6,0.0087
+diabetes_D8,0.0215
+heart_D1,0.0227
+liver_D7,0.0286
+diabetes_D10,0.0293
+liver_D5,0.097
+kidney_D14,0.098

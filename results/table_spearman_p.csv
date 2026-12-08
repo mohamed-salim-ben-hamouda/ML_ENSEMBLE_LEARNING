@@ -1,0 +1,7 @@
+,best CV F1,best CV ROC-AUC,spread CV F1 (max-min),ensemble gain (CV F1),mean CV F1 std,F1 lift over always-positive
+log10_rows,0.408,0.449,0.676,0.402,0.174,0.135
+n_features,0.087,0.024,0.533,0.028,0.292,0.048
+rows_per_feature,0.013,0.034,0.94,0.77,0.745,0.005
+imbalance_ratio,0.546,0.57,0.454,0.782,0.652,0.517
+missing_pct,0.796,0.332,0.158,0.44,0.173,0.478
+rows_removed_pct,0.66,0.794,0.488,0.894,0.466,0.462

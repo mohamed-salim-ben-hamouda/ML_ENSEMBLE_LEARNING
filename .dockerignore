@@ -1,0 +1,10 @@
+.git
+outputs
+results
+docs
+DATA
+figures
+processed
+*.ipynb
+*.csv
+__pycache__

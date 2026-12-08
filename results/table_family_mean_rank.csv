@@ -1,0 +1,5 @@
+family,mean rank (CV F1)
+Boosting,2.22
+Bagging,2.47
+Reference,2.5
+Stacking,2.81

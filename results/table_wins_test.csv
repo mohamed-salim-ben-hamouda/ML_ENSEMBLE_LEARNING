@@ -1,0 +1,9 @@
+,accuracy,precision,recall,f1,roc_auc,auprc,total
+LogisticRegression (ref),5,6,6,4,7,10,38
+AdaBoost,6,6,7,6,4,4,33
+RandomForest,6,4,6,5,5,4,30
+XGBoost,6,5,5,4,6,3,29
+Stacking,5,5,6,5,5,3,29
+GradientBoosting,4,5,3,2,4,4,22
+DecisionTree (ref),3,2,5,4,1,1,16
+Bagging,3,2,2,2,2,3,14

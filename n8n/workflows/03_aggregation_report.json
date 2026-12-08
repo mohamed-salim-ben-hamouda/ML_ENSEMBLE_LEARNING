@@ -1,0 +1,95 @@
+{
+  "name": "03 - Aggregation & statistics report (TDSP)",
+  "id": "TdspAnalysis0001",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 3 - Aggregation & statistics report (TDSP: Customer Acceptance)\nMerges every run and answers the research questions:\n- **RQ1** mean ranks, Friedman + Nemenyi\n- **RQ2** recall / precision, tuned threshold\n- **RQ3** dataset characteristics vs performance\n- **RQ4** ANN vs median imputation\n\nReport: http://localhost:8000/report",
+        "height": 280,
+        "width": 520,
+        "color": 7
+      },
+      "id": "9fb7cdd5-d41a-5b1c-b073-a0cce73b2db1",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d57b557d-5326-560c-a314-afd1049ddeaf",
+      "name": "Start analysis",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ml-api:8000/analyze",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "31889c23-d435-58b1-ad6d-9dd593ae6dad",
+      "name": "Analyze all runs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nconst fr = s.rq1.friedman.cv_f1_mean;\nconst ev = s.rq1.ensemble_vs_reference;\nconst r4 = s.rq4 || {};\nconst imp = r4.available ? r4.cv_f1_mean : null;\nconst ie = r4.imputation_error || null;\nreturn [{ json: {\n  datasets: s.rq1.n_datasets,\n  runs: s.n_runs,\n  ranking_cv_f1: Object.entries(fr.mean_ranks).map(([m, r]) => `${m} (${r})`).join(' > '),\n  friedman_p_cv_f1: fr.p_value,\n  nemenyi_cd: s.rq1.nemenyi_cd,\n  not_significantly_worse_than_best: fr.not_significantly_worse_than_best.join(', '),\n  ensemble_better_than_references_on: `${ev.datasets_where_ensemble_better}/${s.rq1.n_datasets} datasets (mean CV F1 gain ${ev.mean_gain_cv_f1}, Wilcoxon p = ${ev.wilcoxon_p})`,\n  family_ranking: Object.entries(s.rq1.family_ranking).map(([f, r]) => `${f} (${r})`).join(' > '),\n  highest_recall_model: s.rq2.highest_mean_cv_recall,\n  ann_vs_median_cv_f1: imp ? `mean change ${imp.mean_delta}, ANN better ${imp.ann_better} / tied ${imp.tied} / worse ${imp.median_better}, Wilcoxon p = ${imp.wilcoxon_p.toFixed(3)}` : 'no ANN run',\n  ann_vs_median_imputation_error: ie ? `NRMSE ${ie.mean_nrmse_ann} (ANN) vs ${ie.mean_nrmse_median} (median), ANN lower on ${ie.ann_lower_nrmse}/${ie.datasets_with_continuous_missing}` : '',\n  report_url: s.report_url,\n}}];"
+      },
+      "id": "bb72f9f7-3ab9-5351-bc17-d9e81fbe12fb",
+      "name": "Readable summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start analysis": {
+      "main": [
+        [
+          {
+            "node": "Analyze all runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze all runs": {
+      "main": [
+        [
+          {
+            "node": "Readable summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "meta": {},
+  "tags": []
+}

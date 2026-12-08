@@ -1,0 +1,345 @@
+{
+  "generated_at": "2026-12-08T11:13:37",
+  "n_runs": 27,
+  "datasets_median": 16,
+  "datasets_ann": 11,
+  "rq1": {
+    "n_datasets": 16,
+    "friedman": {
+      "cv_f1_mean": {
+        "chi2": 33.145,
+        "p_value": 2.4877149877330266e-05,
+        "significant": true,
+        "mean_ranks": {
+          "RandomForest": 3.09,
+          "XGBoost": 3.66,
+          "LogisticRegression (ref)": 3.88,
+          "Stacking": 3.94,
+          "GradientBoosting": 4.22,
+          "AdaBoost": 4.38,
+          "Bagging": 5.56,
+          "DecisionTree (ref)": 7.28
+        },
+        "best": "RandomForest",
+        "not_significantly_worse_than_best": [
+          "RandomForest",
+          "XGBoost",
+          "LogisticRegression (ref)",
+          "Stacking",
+          "GradientBoosting",
+          "AdaBoost",
+          "Bagging"
+        ]
+      },
+      "cv_roc_auc_mean": {
+        "chi2": 51.453,
+        "p_value": 7.481883427459785e-09,
+        "significant": true,
+        "mean_ranks": {
+          "RandomForest": 2.97,
+          "LogisticRegression (ref)": 3.16,
+          "XGBoost": 3.66,
+          "Stacking": 3.66,
+          "GradientBoosting": 4.22,
+          "AdaBoost": 4.69,
+          "Bagging": 5.78,
+          "DecisionTree (ref)": 7.88
+        },
+        "best": "RandomForest",
+        "not_significantly_worse_than_best": [
+          "RandomForest",
+          "LogisticRegression (ref)",
+          "XGBoost",
+          "Stacking",
+          "GradientBoosting",
+          "AdaBoost"
+        ]
+      },
+      "cv_auprc_mean": {
+        "chi2": 53.345,
+        "p_value": 3.169085004515869e-09,
+        "significant": true,
+        "mean_ranks": {
+          "LogisticRegression (ref)": 3.09,
+          "RandomForest": 3.22,
+          "Stacking": 3.22,
+          "XGBoost": 3.53,
+          "GradientBoosting": 4.38,
+          "AdaBoost": 4.78,
+          "Bagging": 5.97,
+          "DecisionTree (ref)": 7.81
+        },
+        "best": "LogisticRegression (ref)",
+        "not_significantly_worse_than_best": [
+          "LogisticRegression (ref)",
+          "RandomForest",
+          "Stacking",
+          "XGBoost",
+          "GradientBoosting",
+          "AdaBoost"
+        ]
+      },
+      "test_f1": {
+        "chi2": 5.918,
+        "p_value": 0.549341010594886,
+        "significant": false,
+        "mean_ranks": {
+          "RandomForest": 3.72,
+          "Stacking": 4.0,
+          "XGBoost": 4.12,
+          "AdaBoost": 4.41,
+          "Bagging": 4.66,
+          "LogisticRegression (ref)": 4.88,
+          "GradientBoosting": 4.94,
+          "DecisionTree (ref)": 5.28
+        },
+        "best": "RandomForest",
+        "not_significantly_worse_than_best": [
+          "RandomForest",
+          "Stacking",
+          "XGBoost",
+          "AdaBoost",
+          "Bagging",
+          "LogisticRegression (ref)",
+          "GradientBoosting",
+          "DecisionTree (ref)"
+        ]
+      },
+      "test_roc_auc": {
+        "chi2": 40.288,
+        "p_value": 1.108759027066401e-06,
+        "significant": true,
+        "mean_ranks": {
+          "AdaBoost": 3.69,
+          "Stacking": 3.72,
+          "XGBoost": 3.75,
+          "GradientBoosting": 3.78,
+          "LogisticRegression (ref)": 3.81,
+          "RandomForest": 4.16,
+          "Bagging": 5.5,
+          "DecisionTree (ref)": 7.59
+        },
+        "best": "AdaBoost",
+        "not_significantly_worse_than_best": [
+          "AdaBoost",
+          "Stacking",
+          "XGBoost",
+          "GradientBoosting",
+          "LogisticRegression (ref)",
+          "RandomForest",
+          "Bagging"
+        ]
+      }
+    },
+    "nemenyi_cd": 2.625,
+    "ensemble_vs_reference": {
+      "mean_gain_cv_f1": 0.0161,
+      "median_gain_cv_f1": 0.0039,
+      "datasets_where_ensemble_better": 9,
+      "datasets_tied": 1,
+      "datasets_where_reference_better": 6,
+      "wilcoxon_p": 0.15502882086142727
+    },
+    "family_ranking": {
+      "Boosting": 2.22,
+      "Bagging": 2.47,
+      "Reference": 2.5,
+      "Stacking": 2.81
+    },
+    "overall_mean_rank_cv": {
+      "RandomForest": 3.06,
+      "LogisticRegression (ref)": 3.65,
+      "XGBoost": 3.76,
+      "Stacking": 3.81,
+      "GradientBoosting": 4.24,
+      "AdaBoost": 4.38,
+      "Bagging": 5.67,
+      "DecisionTree (ref)": 7.44
+    },
+    "top3_cv": [
+      "RandomForest",
+      "LogisticRegression (ref)",
+      "XGBoost"
+    ]
+  },
+  "rq2": {
+    "highest_mean_cv_recall": "GradientBoosting",
+    "best_balance": "Bagging",
+    "fewest_missed_cases": "RandomForest",
+    "threshold": {
+      "datasets_where_threshold_lowered": 9,
+      "missed_cases_default": 327,
+      "missed_cases_tuned": 70,
+      "false_alarms_default": 153,
+      "false_alarms_tuned": 909
+    }
+  },
+  "rq3": {
+    "near_trivial_datasets": [
+      "liver_D6",
+      "liver_D7",
+      "skin_D15"
+    ],
+    "significant_correlations": [
+      {
+        "characteristic": "n_features",
+        "outcome": "best CV ROC-AUC",
+        "rho": 0.56,
+        "p": 0.0236
+      },
+      {
+        "characteristic": "n_features",
+        "outcome": "ensemble gain (CV F1)",
+        "rho": -0.55,
+        "p": 0.0285
+      },
+      {
+        "characteristic": "n_features",
+        "outcome": "F1 lift over always-positive",
+        "rho": 0.5,
+        "p": 0.0482
+      },
+      {
+        "characteristic": "rows_per_feature",
+        "outcome": "best CV F1",
+        "rho": -0.61,
+        "p": 0.0129
+      },
+      {
+        "characteristic": "rows_per_feature",
+        "outcome": "best CV ROC-AUC",
+        "rho": -0.53,
+        "p": 0.0343
+      },
+      {
+        "characteristic": "rows_per_feature",
+        "outcome": "F1 lift over always-positive",
+        "rho": -0.66,
+        "p": 0.005
+      }
+    ]
+  },
+  "rq4": {
+    "available": true,
+    "n_datasets": 11,
+    "n_pairs": 88,
+    "cv_f1_mean": {
+      "mean_delta": -0.0011,
+      "median_delta": 0.0,
+      "ann_better": 26,
+      "tied": 28,
+      "median_better": 34,
+      "wilcoxon_p": 0.16630759011214236
+    },
+    "cv_roc_auc_mean": {
+      "mean_delta": -0.0035,
+      "median_delta": -0.0003,
+      "ann_better": 20,
+      "tied": 26,
+      "median_better": 42,
+      "wilcoxon_p": 0.008898994306029832
+    },
+    "test_f1": {
+      "mean_delta": -0.0048,
+      "median_delta": 0.0,
+      "ann_better": 24,
+      "tied": 32,
+      "median_better": 32,
+      "wilcoxon_p": 0.16762801216695444
+    },
+    "imputation_error": {
+      "datasets_with_continuous_missing": 11,
+      "ann_lower_nrmse": 10,
+      "mean_nrmse_median": 1.01,
+      "mean_nrmse_ann": 0.914,
+      "wilcoxon_p": 0.001953125
+    },
+    "missing_pct_vs_gain": {
+      "rho": -0.15,
+      "p": 0.649
+    }
+  },
+  "best_per_dataset": [
+    {
+      "dataset_id": "diabetes_D10",
+      "model": "GradientBoosting",
+      "cv_f1_mean": 0.7182
+    },
+    {
+      "dataset_id": "diabetes_D11",
+      "model": "LogisticRegression (ref)",
+      "cv_f1_mean": 0.7346
+    },
+    {
+      "dataset_id": "diabetes_D8",
+      "model": "RandomForest",
+      "cv_f1_mean": 0.9528
+    },
+    {
+      "dataset_id": "diabetes_D9",
+      "model": "LogisticRegression (ref)",
+      "cv_f1_mean": 0.6563
+    },
+    {
+      "dataset_id": "heart_D1",
+      "model": "XGBoost",
+      "cv_f1_mean": 0.8814
+    },
+    {
+      "dataset_id": "heart_D2",
+      "model": "LogisticRegression (ref)",
+      "cv_f1_mean": 0.8244
+    },
+    {
+      "dataset_id": "heart_D3",
+      "model": "LogisticRegression (ref)",
+      "cv_f1_mean": 0.8818
+    },
+    {
+      "dataset_id": "heart_D4",
+      "model": "DecisionTree (ref)",
+      "cv_f1_mean": 0.5649
+    },
+    {
+      "dataset_id": "kidney_D12",
+      "model": "AdaBoost",
+      "cv_f1_mean": 0.9975
+    },
+    {
+      "dataset_id": "kidney_D13",
+      "model": "RandomForest",
+      "cv_f1_mean": 0.9927
+    },
+    {
+      "dataset_id": "kidney_D14",
+      "model": "XGBoost",
+      "cv_f1_mean": 0.8495
+    },
+    {
+      "dataset_id": "liver_D5",
+      "model": "AdaBoost",
+      "cv_f1_mean": 0.692
+    },
+    {
+      "dataset_id": "liver_D6",
+      "model": "Stacking",
+      "cv_f1_mean": 0.8323
+    },
+    {
+      "dataset_id": "liver_D7",
+      "model": "AdaBoost",
+      "cv_f1_mean": 0.8447
+    },
+    {
+      "dataset_id": "skin_D15",
+      "model": "LogisticRegression (ref)",
+      "cv_f1_mean": 0.289
+    },
+    {
+      "dataset_id": "skin_D16",
+      "model": "LogisticRegression (ref)",
+      "cv_f1_mean": 1.0
+    }
+  ],
+  "report": "outputs/reports/report.html"
+}

@@ -1,0 +1,17 @@
+dataset_id,model (best CV F1),threshold,recall @0.5,recall @tuned,precision @0.5,precision @tuned,FN @0.5,FN @tuned,FP @0.5,FP @tuned
+diabetes_D10,GradientBoosting,0.165,0.444,0.778,0.667,0.609,10,4,4,9
+diabetes_D11,LogisticRegression (ref),0.293,0.631,0.902,0.846,0.683,45,12,14,51
+diabetes_D8,RandomForest,0.5,0.914,0.914,1.0,1.0,3,3,0,0
+diabetes_D9,LogisticRegression (ref),0.184,0.5,0.889,0.6,0.533,27,6,18,42
+heart_D1,XGBoost,0.409,0.863,0.892,0.898,0.875,14,11,10,13
+heart_D2,LogisticRegression (ref),0.23,0.857,0.893,0.857,0.658,4,3,4,13
+heart_D3,LogisticRegression (ref),0.5,0.879,0.879,0.806,0.806,4,4,7,7
+heart_D4,DecisionTree (ref),0.0,0.421,1.0,0.571,0.317,11,0,6,41
+kidney_D12,AdaBoost,0.5,1.0,1.0,1.0,1.0,0,0,0,0
+kidney_D13,RandomForest,0.5,1.0,1.0,1.0,1.0,0,0,0,0
+kidney_D14,XGBoost,0.288,0.889,0.889,0.667,0.615,1,1,4,5
+liver_D5,AdaBoost,0.435,0.552,0.862,0.762,0.463,13,4,5,29
+liver_D6,Stacking,0.5,1.0,1.0,0.711,0.711,0,0,33,33
+liver_D7,AdaBoost,0.5,0.903,0.903,0.767,0.767,6,6,17,17
+skin_D15,LogisticRegression (ref),0.072,0.192,0.932,0.592,0.251,189,16,31,649
+skin_D16,LogisticRegression (ref),0.5,1.0,1.0,1.0,1.0,0,0,0,0

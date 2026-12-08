@@ -1,0 +1,452 @@
+{
+  "name": "02 - Experiment orchestration (TDSP)",
+  "id": "TdspExperiment01",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 2 - Experiment orchestration (TDSP: Modeling)\n1. Validates the data and **stops** if a dataset is unusable.\n2. Gets the job list: 16 datasets x median imputation + 11 datasets x ANN imputation (only those with missing values).\n3. Trains the 8 models of the group protocol for each job, **one at a time** (retry once, a failed job does not stop the loop).\n4. Runs the cross-dataset analysis (workflow 3) and returns the report link.\n\n`skip_if_done = true` resumes an interrupted run.",
+        "height": 300,
+        "width": 640,
+        "color": 7
+      },
+      "id": "9fb7cdd5-d41a-5b1c-b073-a0cce73b2db1",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c0007fd8-fb60-5fdd-89c7-dd8d917fd989",
+      "name": "Start experiments",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2baf5ea4-8d2e-5f51-97f5-fb7e42dbae4c",
+              "name": "imputation",
+              "value": "both",
+              "type": "string"
+            },
+            {
+              "id": "2a5440fb-41dd-5adc-a612-5f80689753a0",
+              "name": "skip_if_done",
+              "value": "true",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ead65636-1fdc-51d3-bb24-daab15923cbd",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ml-api:8000/validate",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "fac84237-5f3f-5428-9295-9b3de54098d6",
+      "name": "Validate datasets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1762b7b6-e814-5c1f-a922-2c947f555c6e",
+              "leftValue": "={{ $json.summary.all_usable }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "34379fd4-8783-5632-b26a-8e74d14da4b1",
+      "name": "All datasets usable?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Data validation failed for ' + $json.summary.fail + ' dataset(s): run workflow 1 for details' }}"
+      },
+      "id": "1ecae99f-8d7a-5b32-a469-300ef7da668b",
+      "name": "Stop: invalid data",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        820,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://ml-api:8000/jobs",
+        "options": {
+          "timeout": 600000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "imputation",
+              "value": "={{ $('Settings').first().json.imputation }}"
+            }
+          ]
+        }
+      },
+      "id": "a76a567c-2d1a-5a6f-b4f4-b0e7588d2446",
+      "name": "Get job list",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "jobs",
+        "options": {}
+      },
+      "id": "4a08523d-03e7-559b-8239-d17d790160c9",
+      "name": "One item per job",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "69bd29cc-95b9-5b8b-9047-b6175ac919c7",
+      "name": "Loop over jobs",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1220,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ml-api:8000/train",
+        "options": {
+          "timeout": 7200000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dataset_id: $json.dataset_id, imputation: $json.imputation, skip_if_done: $('Settings').first().json.skip_if_done }) }}"
+      },
+      "id": "a6a9aa0d-c25d-5b7d-b1cd-e1067bf92801",
+      "name": "Train 8 models",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "db1a2336-d50b-5e3d-ba5d-f05a2b260360",
+              "name": "dataset_id",
+              "value": "={{ $('Loop over jobs').item.json.dataset_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0e1548ef-99be-59ec-a6a8-c4e97729cfc2",
+              "name": "imputation",
+              "value": "={{ $('Loop over jobs').item.json.imputation }}",
+              "type": "string"
+            },
+            {
+              "id": "44da135f-aeaa-50e1-91b9-a6e5ceef1460",
+              "name": "status",
+              "value": "={{ $json.status ?? 'failed' }}",
+              "type": "string"
+            },
+            {
+              "id": "814d2c29-7324-5d69-9132-373ea3c7752c",
+              "name": "best_model_cv_f1",
+              "value": "={{ $json.best_model_cv_f1 ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "14eafce4-b67f-5772-8558-c7dbac947728",
+              "name": "best_cv_f1",
+              "value": "={{ $json.best_cv_f1 ?? null }}",
+              "type": "number"
+            },
+            {
+              "id": "01b04c10-c7ae-553e-af84-f38aff55ceef",
+              "name": "duration_s",
+              "value": "={{ $json.duration_s ?? null }}",
+              "type": "number"
+            },
+            {
+              "id": "bfac11e6-5924-575f-b44f-96e20027f935",
+              "name": "error",
+              "value": "={{ $json.error ? JSON.stringify($json.error).slice(0, 300) : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4aada9c2-6fa1-5909-990f-d7fe9b1e4010",
+      "name": "Run result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "runs",
+        "options": {}
+      },
+      "id": "437b3ac7-3308-5af2-ad02-45fbef4b4932",
+      "name": "Collect run results",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ml-api:8000/analyze",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "31889c23-d435-58b1-ad6d-9dd593ae6dad",
+      "name": "Analyze all runs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nconst fr = s.rq1.friedman.cv_f1_mean;\nconst runs = $('Collect run results').first().json.runs || [];\nconst failed = runs.filter(r => r.status !== 'done' && !String(r.status).startsWith('skipped'));\nreturn [{ json: {\n  runs_executed: runs.length,\n  runs_failed: failed.length,\n  failed: failed.map(r => `${r.dataset_id}/${r.imputation}: ${r.error}`).join(' | '),\n  datasets: s.rq1.n_datasets,\n  best_mean_rank_cv_f1: fr.best,\n  friedman_p_cv_f1: fr.p_value,\n  report_url: s.report_url,\n}}];"
+      },
+      "id": "513f4ee3-912d-5fae-8594-6a35734c6262",
+      "name": "Final summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Start experiments": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Validate datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate datasets": {
+      "main": [
+        [
+          {
+            "node": "All datasets usable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All datasets usable?": {
+      "main": [
+        [
+          {
+            "node": "Get job list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: invalid data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get job list": {
+      "main": [
+        [
+          {
+            "node": "One item per job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per job": {
+      "main": [
+        [
+          {
+            "node": "Loop over jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over jobs": {
+      "main": [
+        [
+          {
+            "node": "Collect run results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Train 8 models",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect run results": {
+      "main": [
+        [
+          {
+            "node": "Analyze all runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze all runs": {
+      "main": [
+        [
+          {
+            "node": "Final summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Train 8 models": {
+      "main": [
+        [
+          {
+            "node": "Run result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run result": {
+      "main": [
+        [
+          {
+            "node": "Loop over jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "meta": {},
+  "tags": []
+}

@@ -1,0 +1,9 @@
+model,cv_accuracy,cv_precision,cv_recall,cv_f1,cv_roc_auc,cv_auprc,mean_rank_cv,mean_rank_test
+RandomForest,2.84,2.78,3.44,3.09,2.97,3.22,3.06,4.07
+LogisticRegression (ref),3.62,3.44,4.72,3.88,3.16,3.09,3.65,4.23
+XGBoost,3.94,3.5,4.25,3.66,3.66,3.53,3.76,3.95
+Stacking,3.97,4.56,3.5,3.94,3.66,3.22,3.81,4.01
+GradientBoosting,4.09,4.66,3.88,4.22,4.22,4.38,4.24,4.53
+AdaBoost,3.66,4.31,4.47,4.38,4.69,4.78,4.38,4.1
+Bagging,6.12,5.44,5.16,5.56,5.78,5.97,5.67,4.89
+DecisionTree (ref),7.75,7.31,6.59,7.28,7.88,7.81,7.44,6.22

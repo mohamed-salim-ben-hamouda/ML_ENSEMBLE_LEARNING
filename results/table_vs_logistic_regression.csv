@@ -1,0 +1,8 @@
+model,mean diff vs LR (CV F1),wins,ties,losses,wilcoxon p
+Bagging,-0.0042,5,1,10,0.3484
+RandomForest,0.0111,9,2,5,0.3388
+GradientBoosting,0.0079,8,0,8,0.9799
+AdaBoost,0.0019,5,0,11,0.4637
+XGBoost,0.0112,6,1,9,0.9799
+Stacking,0.0005,9,1,6,0.9382
+DecisionTree (ref),-0.0286,2,0,14,0.0155
