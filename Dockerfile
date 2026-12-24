@@ -1,9 +1,10 @@
-# ML API used by the n8n workflows (TDSP pipeline for the 16 datasets)
+# ML API used by the n8n workflows and the site (TDSP pipeline for the 16 datasets)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONWARNINGS=ignore \
+    GIT_PYTHON_REFRESH=quiet \
     PYTHONPATH=/app/src \
     TDSP_ROOT=/app
 
@@ -12,6 +13,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src ./src
+COPY site ./site
 # DATA, outputs, results and docs are mounted as volumes by docker-compose (see docker-compose.yml)
 
 EXPOSE 8000

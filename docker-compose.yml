@@ -1,12 +1,18 @@
-# TDSP pipeline: n8n (orchestration) + ml-api (Python pipeline as a REST API)
+# TDSP pipeline: n8n (orchestration) + ml-api (Python pipeline as a REST API, and the site) + mlflow (model versions)
 #   docker compose up -d --build
+#   Site:     http://localhost:8000
 #   n8n:      http://localhost:5678     (workflows in ./n8n/workflows, see README)
+#   MLflow:   http://localhost:5000
 #   ML API:   http://localhost:8000/docs
 # Inside the Docker network, n8n reaches the API at http://ml-api:8000
 services:
   ml-api:
     build: .
+    image: tdsp-ml-api
     container_name: tdsp-ml-api
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - N8N_URL=http://n8n:5678
     ports:
       - "8000:8000"
     volumes:
@@ -14,6 +20,26 @@ services:
       - ./outputs:/app/outputs       # runs, figures, HTML report
       - ./results:/app/results       # merged results + summary (committed)
       - ./docs:/app/docs             # generated data / model reports
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+
+  mlflow:                            # same image as ml-api, so both sides use the same MLflow version
+    image: tdsp-ml-api
+    build: .
+    container_name: tdsp-mlflow
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --allowed-hosts mlflow:5000,localhost:5000,127.0.0.1:5000
+    ports:
+      - "127.0.0.1:5000:5000"        # this computer only
+    volumes:
+      - tdsp_mlflow_data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
     restart: unless-stopped
 
   n8n:
@@ -33,6 +59,8 @@ services:
     restart: unless-stopped
 
 volumes:
+  tdsp_mlflow_data:
+    name: tdsp_mlflow_data
   # A dedicated volume, so an existing n8n instance is never touched.
   # To use your existing n8n data instead, replace the two lines below by:
   #   tdsp_n8n_data:

@@ -1,0 +1,438 @@
+{
+  "name": "04 - Live run for the site (TDSP)",
+  "id": "TdspLiveRun00001",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 4 - Live run for the site (TDSP: whole cycle)\nThe site at http://localhost:8000 calls the webhook, then shows every step while n8n runs it.\n1. **Clean**, **Check** and **Split** the dataset chosen on the site.\n2. **Train** the 8 models one after the other.\n3. **Choose** the best cross-validated F1 and save it in MLflow as *challenger*.\n4. **Wait for a person**: Approve makes it the *champion* in MLflow, Reject keeps the old one.\n5. **Explain** the model.\n\nThis workflow must be **published**, otherwise the site runs the same steps in Python.",
+        "height": 320,
+        "width": 700,
+        "color": 5
+      },
+      "id": "a542cdcc-0915-57d6-8a2f-42ece2c407e0",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tdsp-live",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "4a4a7487-e35a-5692-b4dc-87cd98a0f05a",
+      "name": "Site starts a run",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "024cab17-47eb-52f0-8001-56c6ee6f293a"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://ml-api:8000/api/runs/{{ $('Site starts a run').first().json.body.run_id }}/steps/clean",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "aaa721cc-76f5-50de-9c98-ab0393d5bfbf",
+      "name": "Clean",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://ml-api:8000/api/runs/{{ $('Site starts a run').first().json.body.run_id }}/steps/check",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "5fe636b8-10bf-5b19-bdca-5945d8e57969",
+      "name": "Check for leaks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://ml-api:8000/api/runs/{{ $('Site starts a run').first().json.body.run_id }}/steps/split",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "8eff5133-fea7-5131-820d-f63f2adfd2d5",
+      "name": "Split 80/20",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://ml-api:8000/api/datasets",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "ef1d273d-9209-592c-9853-45160f2ba45a",
+      "name": "Get the 8 models",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "models",
+        "options": {
+          "destinationFieldName": "model"
+        }
+      },
+      "id": "46124812-34bd-5126-a04f-2f65e5bb3c9d",
+      "name": "One item per model",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "eb0000d3-36f7-57cf-ab81-7c90d8801bfa",
+      "name": "Loop over models",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://ml-api:8000/api/runs/{{ $('Site starts a run').first().json.body.run_id }}/steps/train",
+        "options": {
+          "timeout": 7200000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.model }) }}"
+      },
+      "id": "e33496c2-5d37-50bd-a12f-a5d775e789fc",
+      "name": "Train one model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://ml-api:8000/api/runs/{{ $('Site starts a run').first().json.body.run_id }}/steps/choose",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "ad4abc47-5d6f-525d-8665-903f85a90f23",
+      "name": "Choose the best",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        -120
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://ml-api:8000/api/runs/{{ $('Site starts a run').first().json.body.run_id }}/wait",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ resume_url: $execution.resumeUrl }) }}"
+      },
+      "id": "a79e8f97-dce4-5608-8565-c478a2980b7e",
+      "name": "Tell the site we wait",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 30,
+        "resumeUnit": "minutes",
+        "options": {}
+      },
+      "id": "08f69bfd-d964-5f98-863e-534814fc948e",
+      "name": "Wait for a person",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        -120
+      ],
+      "webhookId": "54d8d905-3db1-5e4d-a085-56264b4dab89"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "61f95630-3484-5c4b-b94c-47062c4e355c",
+              "leftValue": "={{ $json.body?.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3873b538-ef99-5338-bf0b-e988e4e1d9e8",
+      "name": "Did a person answer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2220,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://ml-api:8000/api/runs/{{ $('Site starts a run').first().json.body.run_id }}/steps/explain",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "id": "17c6334c-fc5a-5b1d-a6e4-b3babb59860d",
+      "name": "Explain the model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2460,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Nobody approved or rejected the model within 30 minutes: the approved model does not change."
+      },
+      "id": "559a6d49-aedf-5b14-b2af-6100d3677690",
+      "name": "Stop: nobody answered",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2460,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Site starts a run": {
+      "main": [
+        [
+          {
+            "node": "Clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean": {
+      "main": [
+        [
+          {
+            "node": "Check for leaks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for leaks": {
+      "main": [
+        [
+          {
+            "node": "Split 80/20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split 80/20": {
+      "main": [
+        [
+          {
+            "node": "Get the 8 models",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the 8 models": {
+      "main": [
+        [
+          {
+            "node": "One item per model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per model": {
+      "main": [
+        [
+          {
+            "node": "Loop over models",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over models": {
+      "main": [
+        [
+          {
+            "node": "Choose the best",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Train one model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Train one model": {
+      "main": [
+        [
+          {
+            "node": "Loop over models",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose the best": {
+      "main": [
+        [
+          {
+            "node": "Tell the site we wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell the site we wait": {
+      "main": [
+        [
+          {
+            "node": "Wait for a person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for a person": {
+      "main": [
+        [
+          {
+            "node": "Did a person answer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did a person answer?": {
+      "main": [
+        [
+          {
+            "node": "Explain the model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: nobody answered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2517775a-0a2f-5256-a535-859219de79b6",
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

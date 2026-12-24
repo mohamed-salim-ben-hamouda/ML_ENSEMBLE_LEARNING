@@ -211,6 +211,12 @@ def prep_kidney1(df, log):
     df = df.drop(columns="id").copy()
     for c in ["pcv", "wc", "rc"]:
         df[c] = pd.to_numeric(clean_text(df[c]), errors="coerce")
+    # sodium 4.5 and potassium 39 / 47 mEq/L are not compatible with life: typing errors -> missing
+    impossible = {"sod": df["sod"] < 50, "pot": df["pot"] > 20}
+    n = sum(int(hit.sum()) for hit in impossible.values())
+    for c, hit in impossible.items():
+        df.loc[hit, c] = np.nan
+    log.append(f"{n} impossible sodium / potassium values -> NaN")
     for c, m in KIDNEY1_BIN.items():
         df[c] = clean_text(df[c]).map(m)
     df["classification"] = clean_text(df["classification"]).map({"ckd": 1, "notckd": 0})

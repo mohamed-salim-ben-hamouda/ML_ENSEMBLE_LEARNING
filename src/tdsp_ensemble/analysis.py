@@ -5,7 +5,8 @@ Reads every run of ``outputs/runs`` and answers the research questions:
        ensembles vs the reference models;
   RQ2  recall / precision balance, false negatives, effect of a recall-oriented decision threshold;
   RQ3  dataset characteristics (size, features, imbalance, missingness) vs performance (Spearman);
-  RQ4  ANN vs median imputation: classification scores (paired Wilcoxon) and imputation error.
+  RQ4  ANN vs median imputation: classification scores (paired Wilcoxon) and imputation error;
+  plus the additions of ``extras.py``: nested CV, SMOTE, Shapley values, comparison with the article.
 Writes ``results/all_results.csv``, ``results/summary.json``, ``docs/model/model_report.md`` and the HTML
 report ``outputs/reports/report.html`` (figures embedded). Works on partial results (completed runs only).
 """
@@ -441,6 +442,22 @@ def write_html(summary: dict, tables: dict, figs: dict, path) -> None:
                 h += [f"<h3>{t}</h3>", _html_table(tables[k])]
     else:
         h.append("<p>No ANN run available yet.</p>")
+    ex = summary.get("extra", {})
+    n, sm = ex.get("nested"), ex.get("smote")
+    extra = [("nested", "Nested cross-validation (tuning and scoring on different patients)",
+              n and f"The usual CV F1 is {n['mean_gap']:+.4f} higher on average. Best mean rank: {n['best_model']} ({n['best_rank']:.2f}), "
+                    f"Friedman p = {n['friedman_p']:.3g}. Same best model on {n['same_best_model']} of {n['n_datasets']} datasets."),
+             ("smote_per_dataset", "SMOTE on the imbalanced datasets (mean change over the 8 models)",
+              sm and f"F1 better on {sm['datasets_f1_better']} of {sm['n_datasets']} datasets (Wilcoxon p = {sm['f1_wilcoxon_p']:.3g}); mean change: "
+                     f"F1 {sm['mean_f1_change']:+.3f}, recall {sm['mean_recall_change']:+.3f}, precision {sm['mean_precision_change']:+.3f}, AUC {sm['mean_roc_auc_change']:+.3f}."),
+             ("smote_per_model", "SMOTE per model (mean change over the datasets)", None),
+             ("explainability", "What the best model looks at (Shapley values, mean effect on the risk in points)", None),
+             ("article", "Accuracy next to the article (Mahajan et al. 2024, Table 3)",
+              "Our score is the best of the 6 shared techniques on our clean test set. The article gives no protocol for duplicates or leaking columns.")]
+    h.append("<h2>Extra checks</h2>")
+    for k, t, text in extra:
+        if k in tables:
+            h += [f"<h3>{t}</h3>", f"<p>{text}</p>" if text else "", _html_table(tables[k])]
     h.append("</body></html>")
     path.write_text("\n".join(h), encoding="utf-8")
 
@@ -456,7 +473,10 @@ def write_markdown(summary: dict, tables: dict, path) -> None:
                  ("recall_precision", "RQ2 - Recall / precision"), ("threshold", "RQ2 - Threshold tuned for 90 % recall"),
                  ("characteristics", "RQ3 - Dataset characteristics and performance"), ("spearman_rho", "RQ3 - Spearman rho"),
                  ("imputation_per_dataset", "RQ4 - ANN vs median imputation per dataset"),
-                 ("imputation_per_model", "RQ4 - ANN vs median imputation per model")]:
+                 ("imputation_per_model", "RQ4 - ANN vs median imputation per model"),
+                 ("nested", "Extra - Nested cross-validation"), ("smote_per_dataset", "Extra - SMOTE, mean change per dataset"),
+                 ("smote_per_model", "Extra - SMOTE, mean change per model"), ("explainability", "Extra - Most important variables of the best model (points of risk)"),
+                 ("article", "Extra - Accuracy next to the article")]:
         if k in tables:
             try:
                 body = tables[k].to_markdown(floatfmt=".3f")
@@ -475,12 +495,14 @@ def analyze() -> dict:
     s2, t2, f2 = rq2(med, summaries)
     s3, t3, f3 = rq3(med, summaries)
     s4, t4, f4 = rq4(runs, summaries)
-    tables = {**t1, **t2, **t3, **t4}
+    from .extras import extra_checks
+    s5, t5 = extra_checks(med)
+    tables = {**t1, **t2, **t3, **t4, **t5}
     figs = {**f1, **f2, **f3, **f4}
     summary = {"generated_at": datetime.now().isoformat(timespec="seconds"), "n_runs": int(len(summaries)),
                "datasets_median": int(med.dataset_id.nunique()),
                "datasets_ann": int(runs[runs.imputation == "ann"].dataset_id.nunique()),
-               "rq1": s1, "rq2": s2, "rq3": s3, "rq4": s4,
+               "rq1": s1, "rq2": s2, "rq3": s3, "rq4": s4, "extra": s5,
                "best_per_dataset": med.loc[med.groupby("dataset_id").cv_f1_mean.idxmax(), ["dataset_id", "model", "cv_f1_mean"]]
                                       .round(4).to_dict("records"),
                "report": "outputs/reports/report.html"}

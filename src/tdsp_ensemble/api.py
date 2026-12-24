@@ -11,19 +11,33 @@ n8n runs in its own container and cannot execute Python directly, so the pipelin
     GET  /report            the HTML report
     GET  /results.csv       all results (one row per dataset x imputation x model)
 
+and the interactive site with its live runs (workflow 4):
+
+    GET  /                          the site
+    POST /api/runs                  start a live run (through n8n, or directly in Python if n8n is not there)
+    GET  /api/runs/{id}/events      its events, as they happen (server-sent events)
+    POST /api/runs/{id}/steps/...   one step, called by n8n
+    POST /api/runs/{id}/wait        n8n gives the address that resumes its Wait node
+    POST /api/runs/{id}/decision    the person approves or rejects the new model
+    GET, POST /api/decide/{ds}      example patients; the decision of a model for one patient; the 2D map
+
 Start: ``python -m tdsp_ensemble serve`` or the ``ml-api`` service of docker-compose.
 """
 from __future__ import annotations
 
+import asyncio
+import json
 import time
 import traceback
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .config import REPORT_DIR, RESULTS_DIR
+from . import flow, tracking
+from .config import REPORT_DIR, RESULTS_DIR, SITE_DIR
 from .datasets import SPECS, get_spec, load_prepared
 
 app = FastAPI(title="TDSP ensemble-learning pipeline", version="1.0",
@@ -74,7 +88,6 @@ def train(req: TrainRequest):
     except KeyError as e:
         raise HTTPException(404, str(e)) from e
     if req.skip_if_done and run_path(spec.dataset_id, req.imputation).exists():
-        import json
         s = json.loads(summary_path(spec.dataset_id, req.imputation).read_text())
         return {"status": "skipped (already done)", **_short(s)}
     try:
@@ -116,3 +129,101 @@ def results_csv():
     if not p.exists():
         raise HTTPException(404, "no results yet: call POST /analyze first")
     return FileResponse(p, media_type="text/csv", filename="all_results.csv")
+
+
+# ------------------------------------------------------------------------------------- live runs (site)
+class StartRun(BaseModel):
+    dataset: str
+    driver: Literal["auto", "python"] = "auto"
+
+
+class StepRequest(BaseModel):
+    model: str | None = None
+
+
+class WaitRequest(BaseModel):
+    resume_url: str
+
+
+class Decision(BaseModel):
+    approved: bool
+
+
+class Patient(BaseModel):
+    values: dict[str, float | None]
+    model: str | None = None
+    x: str | None = None
+    y: str | None = None
+
+
+def _guard(fn, *args, **kw):
+    try:
+        return fn(*args, **kw)
+    except flow.FlowError as e:
+        raise HTTPException(409, str(e)) from e
+    except (KeyError, FileNotFoundError) as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@app.get("/api/datasets")
+def site_datasets():
+    return {"datasets": flow.list_datasets(), "mlflow": tracking.available(), "models": flow.MODELS}
+
+
+@app.post("/api/runs")
+def start_run(req: StartRun):
+    run = _guard(flow.start, req.dataset, req.driver)
+    return {"run_id": run.id, "driver": run.driver}
+
+
+@app.get("/api/runs/{run_id}/events")
+async def run_events(run_id: str):
+    run = _guard(flow.get, run_id)
+
+    async def stream():
+        sent, idle = 0, 0
+        while True:
+            while sent < len(run.events):
+                yield f"data: {json.dumps(run.events[sent])}\n\n"
+                sent, idle = sent + 1, 0
+            if run.status in ("done", "failed") and sent == len(run.events):
+                return
+            await asyncio.sleep(0.1)
+            idle += 1
+            if idle % 100 == 0:
+                yield ": still running\n\n"
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+
+@app.post("/api/runs/{run_id}/steps/{name}")
+def run_step(run_id: str, name: Literal["clean", "check", "split", "train", "choose", "explain"], req: StepRequest | None = None):
+    return _guard(flow.step, run_id, name, req.model if req else None)
+
+
+@app.post("/api/runs/{run_id}/wait")
+def run_wait(run_id: str, req: WaitRequest):
+    return _guard(flow.wait_for_approval, run_id, req.resume_url)
+
+
+@app.post("/api/runs/{run_id}/decision")
+def run_decision(run_id: str, req: Decision):
+    return _guard(flow.answer, run_id, req.approved)
+
+
+@app.get("/api/decide/{dataset}")
+def decide_setup(dataset: str):
+    return _guard(flow.decide_setup, dataset)
+
+
+@app.post("/api/decide/{dataset}")
+def decide(dataset: str, p: Patient):
+    return _guard(flow.decide, dataset, p.values, p.model)
+
+
+@app.post("/api/decide/{dataset}/map")
+def decide_map(dataset: str, p: Patient):
+    return _guard(flow.decide_map, dataset, p.values, p.x, p.y)
+
+
+if SITE_DIR.exists():                                  # last: every other address keeps priority
+    app.mount("/", StaticFiles(directory=SITE_DIR, html=True), name="site")

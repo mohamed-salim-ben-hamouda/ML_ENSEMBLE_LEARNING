@@ -21,6 +21,7 @@ from sklearn.base import clone
 from sklearn.metrics import precision_recall_curve
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict, cross_validate
 
+from . import bundles, tracking
 from .config import MEMBER, RUNS_DIR
 from .datasets import get_spec, load_prepared
 from .imputers import imputation_error
@@ -49,6 +50,21 @@ def tuned_threshold(model, X_tr, y_tr, cv) -> float:
     return min(float(thr[ok].max()), 0.5) if len(ok) else 0.5
 
 
+def train_model(est, grid, X_tr, X_te, y_tr, y_te, cv, imputation="median"):
+    """Group protocol for one model: grid search on the training set, test metrics, 5-fold CV of the tuned model.
+
+    Returns (fitted pipeline, best parameters, test metrics, CV scores per fold)."""
+    gs = GridSearchCV(make_pipeline(est, imputation), {f"clf__{k}": v for k, v in grid.items()},
+                      scoring=TUNING_METRIC, cv=cv, n_jobs=-1)
+    gs.fit(X_tr, y_tr)
+    best = gs.best_estimator_
+    proba = best.predict_proba(X_te)[:, 1]
+    test = compute_metrics(y_te, (proba >= 0.5).astype(int), proba)
+    cvres = cross_validate(clone(best), X_tr, y_tr, cv=cv, scoring=SCORING, n_jobs=-1)
+    params = {k.replace("clf__", ""): v for k, v in gs.best_params_.items()}
+    return best, params, test, {m: cvres[f"test_{m}"] for m in METRICS}
+
+
 def run_dataset(key: str, imputation: str = "median", verbose: bool = True) -> dict:
     spec = get_spec(key)
     X, y, prep_log = load_prepared(spec)
@@ -69,23 +85,15 @@ def run_dataset(key: str, imputation: str = "median", verbose: bool = True) -> d
               f"positives {y.mean():.1%}", flush=True)
     for name, (family, est, grid) in get_models().items():
         t0 = time.time()
-        gs = GridSearchCV(make_pipeline(est, imputation), {f"clf__{k}": v for k, v in grid.items()},
-                          scoring=TUNING_METRIC, cv=cv, n_jobs=-1)
-        gs.fit(X_tr, y_tr)
-        best = gs.best_estimator_
-        proba = best.predict_proba(X_te)[:, 1]
-        pred = (proba >= 0.5).astype(int)
-        test = compute_metrics(y_te, pred, proba)
-        cvres = cross_validate(clone(best), X_tr, y_tr, cv=cv, scoring=SCORING, n_jobs=-1)
+        best, params, test, folds = train_model(est, grid, X_tr, X_te, y_tr, y_te, cv, imputation)
         row = {"protocol_version": PROTOCOL_VERSION, **meta,
                "n_rows": len(X), "n_features": X.shape[1], "positive_rate": round(float(np.mean(y)), 4),
                "model": name, "family": family,
-               "best_params": json.dumps({k.replace("clf__", ""): v for k, v in gs.best_params_.items()},
-                                         default=str),
+               "best_params": json.dumps(params, default=str),
                "fit_time_s": round(time.time() - t0, 1)}
         row.update({f"test_{m}": test[m] for m in METRICS})
-        row.update({f"cv_{m}_mean": cvres[f"test_{m}"].mean() for m in METRICS})
-        row.update({f"cv_{m}_std": cvres[f"test_{m}"].std() for m in METRICS})
+        row.update({f"cv_{m}_mean": folds[m].mean() for m in METRICS})
+        row.update({f"cv_{m}_std": folds[m].std() for m in METRICS})
         # additions to the group format (extra columns, ignored by the merge if not needed)
         row.update({"imputation": imputation, "missing_pct": round(float(X.isna().mean().mean() * 100), 2),
                     **{f"test_{k}": test[k] for k in ("tp", "fp", "fn", "tn")}})
@@ -120,6 +128,10 @@ def run_dataset(key: str, imputation: str = "median", verbose: bool = True) -> d
 
     res.to_csv(run_path(spec.dataset_id, imputation), index=False)
     summary_path(spec.dataset_id, imputation).write_text(json.dumps(summary, indent=2, default=str))
+    if imputation == "median":                       # the models used by the site and by MLflow
+        bundles.save(spec.dataset_id, fitted, X_tr, X_te, y_tr, y_te, best=best_name, threshold=thr,
+                     cv_f1=dict(zip(res.model, res.cv_f1_mean)))
+    tracking.log_dataset_run(res, summary, fitted[best_name], X_tr)
     if verbose:
         print(f"  -> best CV F1: {best_name} ({summary['best_cv_f1']:.3f}); {summary['duration_s']} s", flush=True)
     return summary

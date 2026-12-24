@@ -1,0 +1,79 @@
+dataset_id,model,rank,variable,label,mean_impact
+diabetes_D10,GradientBoosting,1,Age,Age,0.1322
+diabetes_D10,GradientBoosting,2,RegularMedicine,Takes regular medicine,0.1091
+diabetes_D10,GradientBoosting,3,SoundSleep,Sound sleep (hours),0.0315
+diabetes_D10,GradientBoosting,4,Family_Diabetes,Diabetes in the family,0.0303
+diabetes_D10,GradientBoosting,5,BPLevel,Blood pressure level (0-2),0.0287
+diabetes_D11,LogisticRegression (ref),1,ma1,Microaneurysms (level 1),0.4867
+diabetes_D11,LogisticRegression (ref),2,ma3,Microaneurysms (level 3),0.2889
+diabetes_D11,LogisticRegression (ref),3,ma2,Microaneurysms (level 2),0.1297
+diabetes_D11,LogisticRegression (ref),4,ma6,Microaneurysms (level 6),0.1083
+diabetes_D11,LogisticRegression (ref),5,ma5,Microaneurysms (level 5),0.1019
+diabetes_D8,RandomForest,1,polyuria,Polyuria,0.1565
+diabetes_D8,RandomForest,2,polydipsia,Polydipsia,0.098
+diabetes_D8,RandomForest,3,gender,Sex,0.0613
+diabetes_D8,RandomForest,4,sudden_weight_loss,Sudden weight loss,0.0378
+diabetes_D8,RandomForest,5,polyphagia,Polyphagia,0.0339
+diabetes_D9,LogisticRegression (ref),1,Glucose,Glucose,0.1648
+diabetes_D9,LogisticRegression (ref),2,BMI,BMI,0.0909
+diabetes_D9,LogisticRegression (ref),3,Pregnancies,Pregnancies,0.0562
+diabetes_D9,LogisticRegression (ref),4,Pedigree,Family history score,0.0218
+diabetes_D9,LogisticRegression (ref),5,Age,Age,0.0158
+heart_D1,XGBoost,1,ST slope,ST slope,0.1656
+heart_D1,XGBoost,2,cp,Chest pain type,0.1115
+heart_D1,XGBoost,3,oldpeak,ST depression,0.063
+heart_D1,XGBoost,4,cholesterol,Cholesterol,0.0492
+heart_D1,XGBoost,5,sex,Sex,0.0458
+heart_D2,LogisticRegression (ref),1,ca,Narrowed vessels (0-3),0.1662
+heart_D2,LogisticRegression (ref),2,cp,Chest pain type,0.1065
+heart_D2,LogisticRegression (ref),3,thal,Thallium scan,0.0802
+heart_D2,LogisticRegression (ref),4,sex,Sex,0.0785
+heart_D2,LogisticRegression (ref),5,slope,ST slope,0.0518
+heart_D3,AdaBoost,1,ca,Narrowed vessels (0-3),0.0733
+heart_D3,AdaBoost,2,cp,Chest pain type,0.0484
+heart_D3,AdaBoost,3,thal,Thallium scan,0.0386
+heart_D3,AdaBoost,4,oldpeak,ST depression,0.0302
+heart_D3,AdaBoost,5,chol,Cholesterol,0.0262
+heart_D4,DecisionTree (ref),1,ejection_fraction,Ejection fraction (%),0.1665
+heart_D4,DecisionTree (ref),2,serum_creatinine,Creatinine,0.1253
+heart_D4,DecisionTree (ref),3,serum_sodium,Sodium,0.092
+heart_D4,DecisionTree (ref),4,age,Age,0.0703
+heart_D4,DecisionTree (ref),5,platelets,Platelets,0.0623
+kidney_D12,AdaBoost,1,hemo,Haemoglobin,0.0572
+kidney_D12,AdaBoost,2,sg,Urine specific gravity,0.0455
+kidney_D12,AdaBoost,3,sc,Creatinine,0.0414
+kidney_D12,AdaBoost,4,dm,Diabetes,0.028
+kidney_D12,AdaBoost,5,al,Albumin in urine,0.0234
+kidney_D13,RandomForest,1,Sc,Creatinine,0.109
+kidney_D13,RandomForest,2,Hemo,Haemoglobin,0.1016
+kidney_D13,RandomForest,3,Sg,Urine specific gravity,0.0948
+kidney_D13,RandomForest,4,Al,Albumin in urine,0.0655
+kidney_D13,RandomForest,5,Htn,Hypertension,0.0526
+kidney_D14,XGBoost,1,calc,Calcium,0.3075
+kidney_D14,XGBoost,2,gravity,Urine specific gravity,0.1493
+kidney_D14,XGBoost,3,urea,Urea,0.0972
+kidney_D14,XGBoost,4,osmo,Osmolarity,0.0654
+kidney_D14,XGBoost,5,cond,Conductivity,0.0236
+liver_D5,AdaBoost,1,gammagt,Gamma-GT enzyme,0.0462
+liver_D5,AdaBoost,2,sgpt,ALT enzyme (SGPT),0.0407
+liver_D5,AdaBoost,3,sgot,AST enzyme (SGOT),0.0213
+liver_D5,AdaBoost,4,drinks,Drinks per day,0.0142
+liver_D5,AdaBoost,5,mcv,Red cell volume (MCV),0.0139
+liver_D6,Stacking,1,DB,Direct bilirubin,0.0281
+liver_D6,Stacking,2,TB,Total bilirubin,0.0205
+liver_D6,Stacking,3,Alkphos,Alkaline phosphatase,0.016
+liver_D6,Stacking,4,Sgot,AST enzyme (SGOT),0.0147
+liver_D6,Stacking,5,Sgpt,ALT enzyme (SGPT),0.0132
+liver_D7,AdaBoost,1,presentation,How it was found,0.0779
+liver_D7,AdaBoost,2,Size,Tumour size,0.0266
+liver_D7,AdaBoost,3,Gender,Sex,0.0202
+liver_D7,AdaBoost,4,Age,Age,0.0189
+liver_D7,AdaBoost,5,PS,Performance status (0-4),0.0081
+skin_D15,LogisticRegression (ref),1,age,Age,0.0641
+skin_D15,LogisticRegression (ref),2,loc,Body site,0.0633
+skin_D15,LogisticRegression (ref),3,sex_male,Sex,0.0028
+skin_D16,LogisticRegression (ref),1,thinning of the suprapapillary epidermis,Thinning of the suprapapillary epidermis,0.0685
+skin_D16,LogisticRegression (ref),2,clubbing of the rete ridges,Clubbing of the rete ridges,0.0455
+skin_D16,LogisticRegression (ref),3,elongation of the rete ridges,Elongation of the rete ridges,0.0454
+skin_D16,LogisticRegression (ref),4,spongiosis,Spongiosis,0.0339
+skin_D16,LogisticRegression (ref),5,scalp involvement,Scalp involvement,0.0258

@@ -8,4 +8,7 @@ seaborn==0.13.2
 tabulate==0.10.0
 fastapi==0.165.2
 uvicorn==0.56.0
+mlflow==3.19.0
+imbalanced-learn==0.14.2
+httpx
 pytest
