@@ -1,0 +1,17 @@
+characteristic,outcome,rho,p_value
+rows,best_f1,-0.402,0.123
+rows,bagging_rank,0.404,0.121
+rows,boosting_rank,-0.019,0.944
+rows,stacking_rank,-0.197,0.464
+features,best_f1,0.653,0.006
+features,bagging_rank,-0.254,0.343
+features,boosting_rank,0.472,0.065
+features,stacking_rank,-0.308,0.246
+imbalance_ratio,best_f1,-0.196,0.468
+imbalance_ratio,bagging_rank,-0.12,0.659
+imbalance_ratio,boosting_rank,-0.273,0.306
+imbalance_ratio,stacking_rank,0.385,0.141
+missing_%,best_f1,0.242,0.367
+missing_%,bagging_rank,0.097,0.72
+missing_%,boosting_rank,0.329,0.213
+missing_%,stacking_rank,-0.34,0.197

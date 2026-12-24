@@ -1,0 +1,15 @@
+catboost==1.2.10
+imbalanced-learn==0.14.2
+ipykernel
+ipywidgets
+lightgbm==4.7.0
+matplotlib==3.11.2
+mlflow==3.19.0
+notebook
+numpy==2.5.4
+pandas==3.0.6
+pytest
+scikit-learn==1.9.1
+scipy==1.18.1
+shap==0.54.1
+xgboost==3.5.0

@@ -1,0 +1,35 @@
+feature,mean_abs_shap
+koebner phenomenon,0.09174466855400858
+spongiosis,0.05807669579994147
+pnl infiltrate,0.05157434503998238
+fibrosis of the papillary dermis,0.04898721485288163
+disappearance of the granular layer,0.0359089936513818
+elongation of the rete ridges,0.027066934014618266
+clubbing of the rete ridges,0.026479277480091407
+itching,0.024274306597169597
+thinning of the suprapapillary epidermis,0.023692739978054645
+band-like infiltrate,0.017004348749198456
+saw-tooth appearance of retes,0.015067859912060503
+knee elbow involvement,0.014840232802442501
+exocytosis,0.01196050865966629
+vacuolisation and damage of the basal layer,0.011655508043709205
+perifollicular parakeratosis,0.008972774342733124
+polygonal papules,0.008848446634975117
+scaling,0.007526148321217643
+follicular papules,0.006897373406958789
+oral-mucosal involvement,0.006656330080371432
+age,0.006425122875845279
+focal hypergranulosis,0.006283459699957738
+eosinophils in the infiltrate,0.0059403565263531
+follicular horn plug,0.0052026653607818215
+hyperkeratosis,0.004740774811775568
+erythema,0.0034068722044077173
+definite-borders,0.002689933331905958
+scalp involvement,0.002201304989703185
+parakeratosis,0.0019908091028263282
+acanthosis,0.001859015034109992
+melanin incontinence,0.0015685166653106799
+inflammatory monoluclear infiltrate,0.0011796093532160546
+munro microabcess,0.0008516249610934546
+family history,0.0008019575065770236
+spongiform pustule,0.00038969011149337003

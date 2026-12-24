@@ -1,0 +1,16 @@
+disease,method,avg_rank,accuracy,recall,f1,roc_auc
+heart,stacking,2.5,0.821,0.811,0.811,0.872
+heart,two_level_stacking,4.0,0.812,0.8,0.8,0.861
+heart,lightgbm,4.25,0.814,0.806,0.804,0.867
+liver,adaboost,2.667,0.692,0.694,0.673,0.749
+liver,random_forest,3.667,0.712,0.667,0.666,0.74
+liver,extra_trees,4.333,0.705,0.655,0.655,0.737
+diab,catboost,3.75,0.795,0.772,0.769,0.857
+diab,two_level_stacking,3.75,0.793,0.775,0.77,0.855
+diab,stacking,5.0,0.79,0.771,0.767,0.858
+kidney,random_forest,3.833,0.922,0.925,0.921,0.953
+kidney,extra_trees,4.0,0.918,0.919,0.917,0.947
+kidney,xgboost,4.833,0.916,0.917,0.914,0.941
+skin,catboost,1.5,0.67,0.638,0.592,0.862
+skin,bagging,4.5,0.662,0.633,0.586,0.845
+skin,extra_trees,4.5,0.663,0.632,0.587,0.849
