@@ -93,7 +93,11 @@ def prep_heart2(df, log):
 
 def prep_heart3(df, log):
     # Kaggle version of Cleveland (many duplicated rows). ca = 4 and thal = 0 are invalid codes.
+    # Its label is inverted: the 302 patients shared with UCI Cleveland (heart2) all have target = 1
+    # where UCI says "no disease" (num = 0) -> flipped so that 1 = disease, as in every other dataset.
     df = df.copy()
+    df["target"] = 1 - df["target"]
+    log.append("target flipped: raw 1 = healthy (checked against UCI Cleveland) -> 1 = disease")
     df.loc[df["ca"] == 4, "ca"] = np.nan
     df.loc[df["thal"] == 0, "thal"] = np.nan
     log.append("ca = 4 and thal = 0 (invalid codes) -> NaN")
@@ -304,8 +308,9 @@ SPECS = [
                 "1 = num > 0 (any narrowing)", prep_heart2,
                 ["UCI version: 139 / 164 instead of the article's 165 / 138 (Kaggle version)"]),
     DatasetSpec("heart3", "D3", "heart", "heart", "Heart Disease Dataset", "Kaggle johnsmith88/heart-disease-dataset",
-                "target", 1025, (526, 499), "1 = heart disease", prep_heart3,
-                ["70 % of the rows are exact duplicates: only 302 unique patients"]),
+                "target", 1025, (526, 499), "1 = heart disease (raw target = 0)", prep_heart3,
+                ["70 % of the rows are exact duplicates: only 302 unique patients",
+                 "Raw label inverted: opposite to UCI Cleveland (heart2) for the 302 shared patients"]),
     DatasetSpec("heart4", "D4", "heart", "heart", "Heart Failure Clinical Records",
                 "Kaggle andrewmvd/heart-failure-clinical-data", "DEATH_EVENT", 299, (96, 203),
                 "1 = death during follow-up", prep_heart4,

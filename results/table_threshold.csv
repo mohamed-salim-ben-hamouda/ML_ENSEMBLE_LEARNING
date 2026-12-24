@@ -5,7 +5,7 @@ diabetes_D8,RandomForest,0.5,0.914,0.914,1.0,1.0,3,3,0,0
 diabetes_D9,LogisticRegression (ref),0.184,0.5,0.889,0.6,0.533,27,6,18,42
 heart_D1,XGBoost,0.409,0.863,0.892,0.898,0.875,14,11,10,13
 heart_D2,LogisticRegression (ref),0.23,0.857,0.893,0.857,0.658,4,3,4,13
-heart_D3,LogisticRegression (ref),0.5,0.879,0.879,0.806,0.806,4,4,7,7
+heart_D3,AdaBoost,0.433,0.821,0.893,0.719,0.714,5,3,9,10
 heart_D4,DecisionTree (ref),0.0,0.421,1.0,0.571,0.317,11,0,6,41
 kidney_D12,AdaBoost,0.5,1.0,1.0,1.0,1.0,0,0,0,0
 kidney_D13,RandomForest,0.5,1.0,1.0,1.0,1.0,0,0,0,0

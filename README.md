@@ -88,7 +88,7 @@ python -m tdsp_ensemble train kidney_D13 --imputation ann
 python -m tdsp_ensemble run-all             # workflow 2 without n8n (add --skip-done to resume)
 python -m tdsp_ensemble analyze             # workflow 3
 python -m tdsp_ensemble serve               # the REST API on :8000
-pytest -q                                   # 21 fast checks (no training)
+pytest -q                                   # 23 fast checks (no training)
 ```
 
 Dataset keys accept the group id (`kidney_D13`), the file code (`kidney2`) or the article id (`D13`).

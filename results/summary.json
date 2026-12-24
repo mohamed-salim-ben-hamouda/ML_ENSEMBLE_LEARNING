@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T11:13:37",
+  "generated_at": "2026-12-24T13:55:15",
   "n_runs": 27,
   "datasets_median": 16,
   "datasets_ann": 11,
@@ -7,125 +7,125 @@
     "n_datasets": 16,
     "friedman": {
       "cv_f1_mean": {
-        "chi2": 33.145,
-        "p_value": 2.4877149877330266e-05,
+        "chi2": 32.558,
+        "p_value": 3.1991806892011885e-05,
         "significant": true,
         "mean_ranks": {
-          "RandomForest": 3.09,
-          "XGBoost": 3.66,
-          "LogisticRegression (ref)": 3.88,
-          "Stacking": 3.94,
-          "GradientBoosting": 4.22,
-          "AdaBoost": 4.38,
-          "Bagging": 5.56,
+          "RandomForest": 2.97,
+          "Stacking": 3.81,
+          "XGBoost": 3.84,
+          "LogisticRegression (ref)": 4.06,
+          "GradientBoosting": 4.28,
+          "AdaBoost": 4.31,
+          "Bagging": 5.44,
           "DecisionTree (ref)": 7.28
         },
         "best": "RandomForest",
         "not_significantly_worse_than_best": [
           "RandomForest",
+          "Stacking",
           "XGBoost",
           "LogisticRegression (ref)",
-          "Stacking",
           "GradientBoosting",
           "AdaBoost",
           "Bagging"
         ]
       },
       "cv_roc_auc_mean": {
-        "chi2": 51.453,
-        "p_value": 7.481883427459785e-09,
+        "chi2": 48.726,
+        "p_value": 2.567111270593977e-08,
         "significant": true,
         "mean_ranks": {
           "RandomForest": 2.97,
-          "LogisticRegression (ref)": 3.16,
-          "XGBoost": 3.66,
+          "LogisticRegression (ref)": 3.41,
           "Stacking": 3.66,
-          "GradientBoosting": 4.22,
-          "AdaBoost": 4.69,
-          "Bagging": 5.78,
+          "XGBoost": 3.84,
+          "GradientBoosting": 4.09,
+          "AdaBoost": 4.44,
+          "Bagging": 5.72,
           "DecisionTree (ref)": 7.88
         },
         "best": "RandomForest",
         "not_significantly_worse_than_best": [
           "RandomForest",
           "LogisticRegression (ref)",
-          "XGBoost",
           "Stacking",
+          "XGBoost",
           "GradientBoosting",
           "AdaBoost"
         ]
       },
       "cv_auprc_mean": {
-        "chi2": 53.345,
-        "p_value": 3.169085004515869e-09,
+        "chi2": 50.051,
+        "p_value": 1.4113463327699088e-08,
         "significant": true,
         "mean_ranks": {
-          "LogisticRegression (ref)": 3.09,
-          "RandomForest": 3.22,
-          "Stacking": 3.22,
-          "XGBoost": 3.53,
-          "GradientBoosting": 4.38,
-          "AdaBoost": 4.78,
-          "Bagging": 5.97,
+          "RandomForest": 3.16,
+          "Stacking": 3.28,
+          "LogisticRegression (ref)": 3.34,
+          "XGBoost": 3.72,
+          "GradientBoosting": 4.31,
+          "AdaBoost": 4.47,
+          "Bagging": 5.91,
           "DecisionTree (ref)": 7.81
         },
-        "best": "LogisticRegression (ref)",
+        "best": "RandomForest",
         "not_significantly_worse_than_best": [
-          "LogisticRegression (ref)",
           "RandomForest",
           "Stacking",
+          "LogisticRegression (ref)",
           "XGBoost",
           "GradientBoosting",
           "AdaBoost"
         ]
       },
       "test_f1": {
-        "chi2": 5.918,
-        "p_value": 0.549341010594886,
+        "chi2": 6.959,
+        "p_value": 0.43314734534769106,
         "significant": false,
         "mean_ranks": {
-          "RandomForest": 3.72,
-          "Stacking": 4.0,
-          "XGBoost": 4.12,
-          "AdaBoost": 4.41,
-          "Bagging": 4.66,
-          "LogisticRegression (ref)": 4.88,
-          "GradientBoosting": 4.94,
-          "DecisionTree (ref)": 5.28
+          "RandomForest": 3.91,
+          "XGBoost": 3.91,
+          "Stacking": 4.09,
+          "AdaBoost": 4.44,
+          "Bagging": 4.56,
+          "GradientBoosting": 4.62,
+          "LogisticRegression (ref)": 4.81,
+          "DecisionTree (ref)": 5.66
         },
         "best": "RandomForest",
         "not_significantly_worse_than_best": [
           "RandomForest",
-          "Stacking",
           "XGBoost",
+          "Stacking",
           "AdaBoost",
           "Bagging",
-          "LogisticRegression (ref)",
           "GradientBoosting",
+          "LogisticRegression (ref)",
           "DecisionTree (ref)"
         ]
       },
       "test_roc_auc": {
-        "chi2": 40.288,
-        "p_value": 1.108759027066401e-06,
+        "chi2": 41.126,
+        "p_value": 7.655716928501914e-07,
         "significant": true,
         "mean_ranks": {
-          "AdaBoost": 3.69,
-          "Stacking": 3.72,
-          "XGBoost": 3.75,
+          "Stacking": 3.59,
+          "XGBoost": 3.69,
           "GradientBoosting": 3.78,
           "LogisticRegression (ref)": 3.81,
-          "RandomForest": 4.16,
-          "Bagging": 5.5,
-          "DecisionTree (ref)": 7.59
+          "AdaBoost": 3.94,
+          "RandomForest": 4.09,
+          "Bagging": 5.44,
+          "DecisionTree (ref)": 7.66
         },
-        "best": "AdaBoost",
+        "best": "Stacking",
         "not_significantly_worse_than_best": [
-          "AdaBoost",
           "Stacking",
           "XGBoost",
           "GradientBoosting",
           "LogisticRegression (ref)",
+          "AdaBoost",
           "RandomForest",
           "Bagging"
         ]
@@ -133,33 +133,33 @@
     },
     "nemenyi_cd": 2.625,
     "ensemble_vs_reference": {
-      "mean_gain_cv_f1": 0.0161,
-      "median_gain_cv_f1": 0.0039,
-      "datasets_where_ensemble_better": 9,
+      "mean_gain_cv_f1": 0.0181,
+      "median_gain_cv_f1": 0.0071,
+      "datasets_where_ensemble_better": 10,
       "datasets_tied": 1,
-      "datasets_where_reference_better": 6,
-      "wilcoxon_p": 0.15502882086142727
+      "datasets_where_reference_better": 5,
+      "wilcoxon_p": 0.052491739146526745
     },
     "family_ranking": {
-      "Boosting": 2.22,
-      "Bagging": 2.47,
-      "Reference": 2.5,
-      "Stacking": 2.81
+      "Boosting": 2.16,
+      "Bagging": 2.41,
+      "Reference": 2.69,
+      "Stacking": 2.75
     },
     "overall_mean_rank_cv": {
-      "RandomForest": 3.06,
-      "LogisticRegression (ref)": 3.65,
-      "XGBoost": 3.76,
-      "Stacking": 3.81,
-      "GradientBoosting": 4.24,
-      "AdaBoost": 4.38,
-      "Bagging": 5.67,
-      "DecisionTree (ref)": 7.44
+      "RandomForest": 2.98,
+      "Stacking": 3.75,
+      "LogisticRegression (ref)": 3.89,
+      "XGBoost": 3.94,
+      "GradientBoosting": 4.2,
+      "AdaBoost": 4.25,
+      "Bagging": 5.59,
+      "DecisionTree (ref)": 7.4
     },
     "top3_cv": [
       "RandomForest",
-      "LogisticRegression (ref)",
-      "XGBoost"
+      "Stacking",
+      "LogisticRegression (ref)"
     ]
   },
   "rq2": {
@@ -167,11 +167,11 @@
     "best_balance": "Bagging",
     "fewest_missed_cases": "RandomForest",
     "threshold": {
-      "datasets_where_threshold_lowered": 9,
-      "missed_cases_default": 327,
-      "missed_cases_tuned": 70,
-      "false_alarms_default": 153,
-      "false_alarms_tuned": 909
+      "datasets_where_threshold_lowered": 10,
+      "missed_cases_default": 328,
+      "missed_cases_tuned": 69,
+      "false_alarms_default": 155,
+      "false_alarms_tuned": 912
     }
   },
   "rq3": {
@@ -184,32 +184,26 @@
       {
         "characteristic": "n_features",
         "outcome": "best CV ROC-AUC",
-        "rho": 0.56,
-        "p": 0.0236
-      },
-      {
-        "characteristic": "n_features",
-        "outcome": "ensemble gain (CV F1)",
-        "rho": -0.55,
-        "p": 0.0285
+        "rho": 0.53,
+        "p": 0.0364
       },
       {
         "characteristic": "n_features",
         "outcome": "F1 lift over always-positive",
-        "rho": 0.5,
-        "p": 0.0482
+        "rho": 0.54,
+        "p": 0.0323
       },
       {
         "characteristic": "rows_per_feature",
         "outcome": "best CV F1",
-        "rho": -0.61,
-        "p": 0.0129
+        "rho": -0.53,
+        "p": 0.0338
       },
       {
         "characteristic": "rows_per_feature",
         "outcome": "best CV ROC-AUC",
         "rho": -0.53,
-        "p": 0.0343
+        "p": 0.0331
       },
       {
         "characteristic": "rows_per_feature",
@@ -224,34 +218,34 @@
     "n_datasets": 11,
     "n_pairs": 88,
     "cv_f1_mean": {
-      "mean_delta": -0.0011,
+      "mean_delta": -0.0012,
       "median_delta": 0.0,
-      "ann_better": 26,
+      "ann_better": 28,
       "tied": 28,
-      "median_better": 34,
-      "wilcoxon_p": 0.16630759011214236
+      "median_better": 32,
+      "wilcoxon_p": 0.2708581199970246
     },
     "cv_roc_auc_mean": {
-      "mean_delta": -0.0035,
-      "median_delta": -0.0003,
-      "ann_better": 20,
-      "tied": 26,
-      "median_better": 42,
-      "wilcoxon_p": 0.008898994306029832
-    },
-    "test_f1": {
-      "mean_delta": -0.0048,
+      "mean_delta": -0.003,
       "median_delta": 0.0,
       "ann_better": 24,
-      "tied": 32,
-      "median_better": 32,
-      "wilcoxon_p": 0.16762801216695444
+      "tied": 26,
+      "median_better": 38,
+      "wilcoxon_p": 0.09145900475886604
+    },
+    "test_f1": {
+      "mean_delta": -0.004,
+      "median_delta": 0.0,
+      "ann_better": 28,
+      "tied": 29,
+      "median_better": 31,
+      "wilcoxon_p": 0.4649166352579146
     },
     "imputation_error": {
       "datasets_with_continuous_missing": 11,
       "ann_lower_nrmse": 10,
-      "mean_nrmse_median": 1.01,
-      "mean_nrmse_ann": 0.914,
+      "mean_nrmse_median": 0.995,
+      "mean_nrmse_ann": 0.904,
       "wilcoxon_p": 0.001953125
     },
     "missing_pct_vs_gain": {
@@ -292,8 +286,8 @@
     },
     {
       "dataset_id": "heart_D3",
-      "model": "LogisticRegression (ref)",
-      "cv_f1_mean": 0.8818
+      "model": "AdaBoost",
+      "cv_f1_mean": 0.8317
     },
     {
       "dataset_id": "heart_D4",

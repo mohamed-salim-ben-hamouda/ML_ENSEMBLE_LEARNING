@@ -44,6 +44,21 @@ def test_known_leaks_removed():
     assert not any("Stage" in c or "Surveillance" in c for c in X.columns)
 
 
+@pytest.mark.parametrize("code, renamed", [
+    ("heart1", {"resting bp s": "trestbps", "cholesterol": "chol", "max heart rate": "thalach"}),
+    ("heart3", {}),
+])
+def test_heart_labels_agree_with_uci_cleveland(code, renamed):
+    # heart1 and heart3 contain the UCI Cleveland patients of heart2, whose label is documented
+    # (num > 0 = disease): the same patient must have the same label in every version.
+    keys = ["age", "sex", "trestbps", "chol", "thalach", "oldpeak"]
+    X2, y2, _ = load_prepared(get_spec("heart2"))
+    X, y, _ = load_prepared(get_spec(code))
+    same = X2[keys].assign(uci=y2).merge(X.rename(columns=renamed)[keys].assign(label=y), on=keys)
+    assert len(same) >= 300
+    assert (same.uci == same.label).mean() == 1.0
+
+
 def test_leakage_audit_catches_dx_type():
     from tdsp_ensemble.datasets import load_raw, prep_skin1
     X, y = prep_skin1(load_raw(get_spec("skin1")), [], with_dx_type=True)
